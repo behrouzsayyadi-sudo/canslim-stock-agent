@@ -64,13 +64,20 @@ def live_panel():
                 st.session_state.last_result = scan()
             except Exception as e:
                 st.error(f"Scan failed: {type(e).__name__}")
-                st.info(
-                    "The scan encountered an API or data error. "
-                    "Check the Streamlit logs for diagnostic details."
-                )
+
+                status = getattr(e, "status_code", None)
+                if status is None:
+                    status = getattr(
+                        getattr(e, "response", None),
+                        "status_code",
+                        None,
+                    )
+
+                st.write("API HTTP status:", status or "Unavailable")
                 logging.getLogger(__name__).error(
-                    "CAN SLIM scan failed; exception type: %s",
+                    "Scan failed: %s; HTTP status: %s",
                     type(e).__name__,
+                    status,
                 )
                 return
 
