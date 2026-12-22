@@ -1,5 +1,9 @@
-import os
-import streamlit as st
+try:
+    st.session_state.last_result = scan()
+except Exception as e:
+    st.error(f"Scan failed: {type(e).__name__}")
+    st.exception(e)
+    return
 import pandas as pd
 # Root-level Streamlit secrets are exposed as environment variables on Community Cloud.
 # Explicit assignment also supports local secrets configurations.
