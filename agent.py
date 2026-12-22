@@ -113,7 +113,8 @@ def scan(progress=None):
                 row['market_gate']='UPTREND' if market_ok else 'DEFENSIVE'
                 if not market_ok and row['status']=='BREAKOUT CANDIDATE':row['status']='WATCH (MARKET GATE)'
                 rows.append(row)
-        except Exception as exc: errors.append(f'{sym}: {type(exc).__name__} (check API access/logs)')
-        if progress:progress(index+1,min(len(preliminary),max_fmp))
+        except Exception as exc:
+            errors.append(f'{sym}: {type(exc).__name__}: {str(exc)[:200]}')
+            if progress:progress(index+1,min(len(preliminary),max_fmp))
     rows.sort(key=lambda r:(r['status']=='BREAKOUT CANDIDATE',r['score'],r['relative_strength_vs_spy_6m_pctpt']),reverse=True)
     return {'scanned_at_utc':datetime.now(timezone.utc).isoformat(),'universe_size':len(syms),'technical_preselected':len(preliminary),'fundamental_checked':min(len(preliminary),max_fmp),'market_uptrend':market_ok,'feed':os.getenv('ALPACA_FEED','iex'),'rows':rows,'errors':errors,'limitations':'Daily bars, not 15-minute candles. Scan repeats every 15 minutes while dashboard session active. N and I unverified; incomplete CAN SLIM. No trading.'}
