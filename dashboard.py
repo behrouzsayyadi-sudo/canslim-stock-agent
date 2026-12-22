@@ -77,14 +77,12 @@ def live_panel(selection):
         try:
             data = scan(selection=selection)
         except Exception as exc:
-            st.error(
-                f"Scan failed: {type(exc).__name__}"
-            )
-    if isinstance(exc, RuntimeError):
-        st.write("Diagnostic:", str(exc))
-            status = getattr(
-                exc, "status_code", None
-            )
+            st.error(f"Scan failed: {type(exc).__name__}")
+
+            if isinstance(exc, RuntimeError):
+                st.write("Diagnostic:", str(exc))
+
+            status = getattr(exc, "status_code", None)
 
             if status is None:
                 status = getattr(
