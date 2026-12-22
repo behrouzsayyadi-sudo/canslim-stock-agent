@@ -438,9 +438,24 @@ def scan(selection="S&P 500", progress=None):
                 )
 
             errors.append(
-                f"{sym}: {type(exc).__name__}, "
-                f"HTTP {status if status else 'unknown'}"
+                f"{sym}: Fundamentals unavailable "
+                f"({type(exc).__name__}, HTTP "
+                f"{status if status else 'unknown'})"
             )
+
+            # Keep the technical candidate even without FMP data.
+            row = evaluate(sym, bars[sym], spy, None)
+
+            if row:
+                row["status"] = "TECHNICAL ONLY"
+                row["market_gate"] = (
+                    "UPTREND" if market_ok else "DEFENSIVE"
+                )
+                row["unverified"] = (
+                    "Quarterly EPS; annual EPS; "
+                    "N catalyst; I institutional sponsorship"
+                )
+                rows.append(row)
 
         if progress:
             progress(
