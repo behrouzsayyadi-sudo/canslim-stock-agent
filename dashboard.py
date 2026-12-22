@@ -166,11 +166,9 @@ def live_panel(selection):
             "text/csv"
         )
 
-    if data["errors"\]:
-        with st.expander(
-            f"Provider errors ({len(data['errors'])})"
-        ):
-            st.write(data["errors"])
+    if data.get("errors"):
+        with st.expander("Provider errors"):
+            st.write(data.get("errors"))
     st.caption(
         "Technical and fundamental screening are "
         "preliminary. N and I are unverified. "
