@@ -27,19 +27,42 @@ def universe():
     return symbols
 
 def market_data(symbols, days=420):
-    client=StockHistoricalDataClient(os.environ['ALPACA_API_KEY'],os.environ['ALPACA_SECRET_KEY'])
-    end=datetime.now(timezone.utc)
-    out={}
-for i in range(0, min(len(symbols), 5), 1):
-    batch = symbols[i:i+1]
-        req=StockBarsRequest(symbol_or_symbols=batch,timeframe=TimeFrame.Day,start=end-timedelta(days=days),end=end,adjustment=Adjustment.SPLIT,feed=FEED)
-        bars=client.get_stock_bars(req)
-        for sym in batch:
-            values=bars.data.get(sym,[])
-            if values:
-                out[sym]=pd.DataFrame([{'date':b.timestamp,'close':b.close,'high':b.high,'low':b.low,'volume':b.volume} for b in values]).sort_values('date')
-    return out
+    client = StockHistoricalDataClient(
+        os.environ['ALPACA_API_KEY'],
+        os.environ['ALPACA_SECRET_KEY']
+    )
+    end = datetime.now(timezone.utc)
+    out = {}
 
+    for i in range(0, min(len(symbols), 5), 1):
+        batch = symbols[i:i+1]
+
+        req = StockBarsRequest(
+            symbol_or_symbols=batch,
+            timeframe=TimeFrame.Day,
+            start=end-timedelta(days=days),
+            end=end,
+            adjustment=Adjustment.SPLIT,
+            feed=FEED
+        )
+
+        bars = client.get_stock_bars(req)
+
+        for sym in batch:
+            values = bars.data.get(sym, [])
+            if values:
+                out[sym] = pd.DataFrame([
+                    {
+                        'date': b.timestamp,
+                        'close': b.close,
+                        'high': b.high,
+                        'low': b.low,
+                        'volume': b.volume
+                    }
+                    for b in values
+                ]).sort_values('date')
+
+    return out
 def fundamentals(symbol):
     path=CACHE/f'fund_{symbol}.json'
     if path.exists() and time.time()-path.stat().st_mtime < 86400:
