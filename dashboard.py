@@ -107,7 +107,7 @@ def live_panel():
             "text/csv",
         )
 
-    if data["errors"\]:
+    if data['errors'\]:
         with st.expander(
             f"Provider errors ({len(data['errors'])})"
         ):
