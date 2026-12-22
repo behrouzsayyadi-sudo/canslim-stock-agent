@@ -30,8 +30,8 @@ def market_data(symbols, days=420):
     client=StockHistoricalDataClient(os.environ['ALPACA_API_KEY'],os.environ['ALPACA_SECRET_KEY'])
     end=datetime.now(timezone.utc)
     out={}
-    for i in range(0,len(symbols),25):
-        batch=symbols[i:i+25]
+for i in range(0, min(len(symbols), 5), 1):
+    batch = symbols[i:i+1]
         req=StockBarsRequest(symbol_or_symbols=batch,timeframe=TimeFrame.Day,start=end-timedelta(days=days),end=end,adjustment=Adjustment.SPLIT,feed=FEED)
         bars=client.get_stock_bars(req)
         for sym in batch:
