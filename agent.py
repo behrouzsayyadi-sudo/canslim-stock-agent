@@ -43,7 +43,7 @@ def get_symbols(index_name):
             return json.loads(path.read_text())
 
     if index_name == "NASDAQ-100":
-        url = "https://en.wikipedia.org/wiki/Nasdaq-100"
+        url = "https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies"
         possible_columns = ("Ticker", "Symbol")
     else:
         url = (
