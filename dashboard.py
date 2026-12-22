@@ -171,7 +171,6 @@ def live_panel(selection):
             f"Provider errors ({len(data['errors'])})"
         ):
             st.write(data["errors"])
-
     st.caption(
         "Technical and fundamental screening are "
         "preliminary. N and I are unverified. "
