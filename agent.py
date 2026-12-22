@@ -34,8 +34,8 @@ def market_data(symbols, days=420):
     end = datetime.now(timezone.utc)
     out = {}
 
-for i in range(0, len(symbols), 1):
-    batch = symbols[i:i+1]
+    for i in range(0, min(len(symbols), 5), 1):
+        batch = symbols[i:i+1]
 
         req = StockBarsRequest(
             symbol_or_symbols=batch,
