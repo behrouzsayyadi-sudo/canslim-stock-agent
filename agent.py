@@ -488,7 +488,7 @@ def scan(selection="S&P 500", progress=None):
             preliminary.append(sym)
 
     max_fmp = max(
-        0, int(os.getenv("MAX_FMP_SYMBOLS", "5"))
+        0, int(os.getenv("MAX_FMP_SYMBOLS", "15"))
     )
 
     rows = []
