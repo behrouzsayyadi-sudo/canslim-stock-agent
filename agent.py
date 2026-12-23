@@ -178,49 +178,109 @@ def market_data(symbols, days=420, progress=None):
 
 
 def fundamentals(symbol):
-    path = CACHE / f"fund_{symbol}.json"
+    # Free SEC EDGAR company facts, using reported diluted EPS.
+    import re
 
-    if path.exists():
-        if time.time() - path.stat().st_mtime < 86400:
-            return json.loads(path.read_text())
+    agent = os.getenv("SEC_USER_AGENT", "").strip()
+    if not agent or "@" not in agent:
+        raise RuntimeError("SEC_USER_AGENT is missing or invalid")
 
-    key = os.environ["FMP_API_KEY"]
-    url = (
-        "https://financialmodelingprep.com/"
-        "stable/income-statement"
+    headers = {
+        "User-Agent": agent,
+        "Accept-Encoding": "gzip, deflate",
+    }
+
+    def sec_get(url):
+        response = requests.get(url, headers=headers, timeout=30)
+        response.raise_for_status()
+        return response.json()
+
+    def get_cik():
+        path = CACHE / "sec_tickers.json"
+        if path.exists() and time.time() - path.stat().st_mtime < 86400:
+            companies = json.loads(path.read_text())
+        else:
+            companies = sec_get(
+                "https://www.sec.gov/files/company_tickers.json"
+            )
+            path.write_text(json.dumps(companies))
+
+        normalized = symbol.upper().replace(".", "-")
+        for company in companies.values():
+            ticker = str(company["ticker"]).upper().replace(".", "-")
+            if ticker == normalized:
+                return str(company["cik_str"]).zfill(10)
+        raise ValueError(f"SEC CIK not found for {symbol}")
+
+    cik = get_cik()
+    path = CACHE / f"sec_fund_{cik}.json"
+
+    if path.exists() and time.time() - path.stat().st_mtime < 86400:
+        return json.loads(path.read_text())
+
+    facts = sec_get(
+        f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
     )
 
-    result = {}
+    us_gaap = facts.get("facts", {}).get("us-gaap", {})
+    eps = us_gaap.get("EarningsPerShareDiluted", {})
+    observations = eps.get("units", {}).get("USD/shares", [])
 
-    for period in ("quarter", "annual"):
-        response = requests.get(
-            url,
-            params={
-                "symbol": symbol,
-                "period": period,
-                "limit": 8,
-                "apikey": key
-            },
-            timeout=20
-        )
+    # Select reported fiscal-period EPS, not trailing or YTD
+    # amounts mistakenly treated as quarterly EPS.
+    quarterly = {}
+    annual = {}
 
-        response.raise_for_status()
-        data = response.json()
+    for item in observations:
+        start = item.get("start")
+        end = item.get("end")
+        filed = item.get("filed")
+        form = item.get("form")
+        value = item.get("val")
 
-        if not isinstance(data, list):
-            raise ValueError(
-                f"Unexpected FMP response for {symbol}"
-            )
+        if not all([start, end, filed]) or value is None:
+            continue
+        if form not in ("10-Q", "10-K"):
+            continue
 
-        result[period] = sorted(
-            data,
-            key=lambda x: x.get("date", ""),
-            reverse=True
-        )
+        try:
+            duration = (
+                datetime.fromisoformat(end)
+                - datetime.fromisoformat(start)
+            ).days
+            val = float(value)
+        except (ValueError, TypeError):
+            continue
+
+        if not (-1000000 < val < 1000000):
+            continue
+
+        if 70 <= duration <= 105 and form == "10-Q":
+            bucket = quarterly
+        elif 330 <= duration <= 380 and form == "10-K":
+            bucket = annual
+        else:
+            continue
+
+        # Keep the most recently filed version of each period.
+        if end not in bucket or filed > bucket[end]["filingDate"\]:
+            bucket[end] = {
+                "date": end,
+                "filingDate": filed,
+                "epsDiluted": val,
+            }
+
+    result = {
+        "quarter": sorted(
+            quarterly.values(), key=lambda x: x["date"], reverse=True
+        )[:12],
+        "annual": sorted(
+            annual.values(), key=lambda x: x["date"], reverse=True
+        )[:6],
+    }
 
     path.write_text(json.dumps(result))
     return result
-
 
 def growth(new, old):
     if new is None or old is None or old <= 0:
@@ -229,14 +289,46 @@ def growth(new, old):
 
 
 def eps_growth(rows, lag):
-    if len(rows) <= lag:
+    if not rows:
         return None
 
-    return growth(
-        rows[0].get("epsDiluted"),
-        rows[lag].get("epsDiluted")
-    )
+    latest = rows[0]
+    latest_date = latest.get("date")
 
+    if not latest_date:
+        return None
+
+    try:
+        target = pd.Timestamp(latest_date) - pd.DateOffset(years=1)
+    except (ValueError, TypeError):
+        return None
+
+    matches = []
+
+    for row in rows[1:\]:
+        date = row.get("date")
+        if not date:
+            continue
+
+        try:
+            difference = abs(
+                (pd.Timestamp(date) - target).days
+            )
+        except (ValueError, TypeError):
+            continue
+
+        if difference <= 15:
+            matches.append((difference, row))
+
+    if not matches:
+        return None
+
+    previous = min(matches, key=lambda item: item[0])[1]
+
+    return growth(
+        latest.get("epsDiluted"),
+        previous.get("epsDiluted")
+    )
 
 def evaluate(symbol, df, spy, fin=None):
     if len(df) < 200 or len(spy) < 200:
