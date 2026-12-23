@@ -305,7 +305,7 @@ def eps_growth(rows, lag):
 
     matches = []
 
-    for row in rows[1:\]:
+    for row in rows[1:]:
         date = row.get("date")
         if not date:
             continue
