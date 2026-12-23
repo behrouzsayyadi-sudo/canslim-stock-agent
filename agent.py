@@ -263,7 +263,7 @@ def fundamentals(symbol):
             continue
 
         # Keep the most recently filed version of each period.
-        if end not in bucket or filed > bucket[end]["filingDate"\]:
+        if end not in bucket or filed > bucket[end]["filingDate"]:
             bucket[end] = {
                 "date": end,
                 "filingDate": filed,
