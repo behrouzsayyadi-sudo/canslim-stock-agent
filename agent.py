@@ -560,22 +560,22 @@ def scan(selection="S&P 500", progress=None):
                 min(len(preliminary), max_fmp)
             )
 
-status_priority = {
-    "BREAKOUT CANDIDATE": 4,
-    "WATCH": 3,
-    "WATCH (MARKET GATE)": 2,
-    "NOT QUALIFIED": 1,
-    "TECHNICAL ONLY": 0,
-}
+    status_priority = {
+        "BREAKOUT CANDIDATE": 4,
+        "WATCH": 3,
+        "WATCH (MARKET GATE)": 2,
+        "NOT QUALIFIED": 1,
+        "TECHNICAL ONLY": 0,
+    }
 
-rows.sort(
-    key=lambda r: (
-        status_priority.get(r["status"], 0),
-        r["score"],
-        r["relative_strength_vs_spy_6m_pctpt"]
-    ),
-    reverse=True
-)
+    rows.sort(
+        key=lambda r: (
+            status_priority.get(r["status"], 0),
+            r["score"],
+            r["relative_strength_vs_spy_6m_pctpt"]
+        ),
+        reverse=True
+    )
 
     return {
         "scanned_at_utc": datetime.now(
