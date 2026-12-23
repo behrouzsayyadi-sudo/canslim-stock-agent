@@ -429,21 +429,19 @@ def evaluate(symbol, df, spy, fin=None):
         "ma200": round(ma200, 2),
         "bar_time_utc": str(p["date"]),
         "bar_age_hours": round(freshness, 1),
-                "filing_age_days": (
+        "filing_date": latest_filing,
+        "filing_age_days": (
             (
                 datetime.now(timezone.utc).date()
                 - datetime.fromisoformat(latest_filing).date()
             ).days
             if latest_filing else None
         ),
-        
         "unverified": (
             "N catalyst; I institutional sponsorship"
         ),
         "market_gate": "pending"
     }
-
-
 def scan(selection="S&P 500", progress=None):
     syms = universe(selection)
 
