@@ -437,6 +437,14 @@ def evaluate(symbol, df, spy, fin=None):
             ).days
             if latest_filing else None
         ),
+        "earnings_freshness": (
+            "CURRENT"
+            if latest_filing and (
+                datetime.now(timezone.utc).date()
+                - datetime.fromisoformat(latest_filing).date()
+            ).days <= 180
+            else "STALE OR MISSING"
+        ),
         "unverified": (
             "N catalyst; I institutional sponsorship"
         ),
