@@ -385,7 +385,15 @@ def evaluate(symbol, df, spy, fin=None):
     near = pivot * 0.95 <= close <= pivot * 1.05
     breakout = close > pivot and volratio >= 1.4
 
-    c = q is not None and q >= 25
+    filing_current = (
+        latest_filing is not None
+        and (
+            datetime.now(timezone.utc).date()
+            - datetime.fromisoformat(latest_filing).date()
+        ).days <= 180
+    )
+
+    c = filing_current and q is not None and q >= 25
     aa = a is not None and a >= 25
 
     score = (
