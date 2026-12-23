@@ -11,7 +11,7 @@ try:
     for name in (
         "ALPACA_API_KEY",
         "ALPACA_SECRET_KEY",
-        "FMP_API_KEY",
+        "SEC_USER_AGENT",
         "ALPACA_FEED",
         "MAX_FMP_SYMBOLS",
         "MAX_SCAN_SYMBOLS"
