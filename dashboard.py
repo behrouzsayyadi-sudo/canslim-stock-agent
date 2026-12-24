@@ -435,7 +435,8 @@ elif mode == "Analyze an individual stock":
         )
 
         # Technical and earnings details.
-        st.subheader("Technical and Earnings Details")
+        
+
 
         details = {
             "50-day moving average": r["ma50"],
@@ -455,7 +456,93 @@ elif mode == "Analyze an individual stock":
             "Illustrative 7.5% risk level":
                 r["stop_7_5pct"]
         }
+        st.subheader("CAN SLIM Analysis Summary")
 
+        summary = []
+
+        if earnings_ok:
+            summary.append(
+                "Earnings: Quarterly and annual EPS growth "
+                "meet the screening thresholds."
+            )
+        else:
+            summary.append(
+                "Earnings: Growth or filing freshness "
+                "does not meet all screening requirements."
+            )
+
+        if trend_ok:
+            summary.append(
+                "Price trend: The stock is above its "
+                "50-day and 200-day moving averages."
+            )
+        else:
+            summary.append(
+                "Price trend: The stock does not meet "
+                "the required moving-average alignment."
+            )
+
+        if volume_ok:
+            summary.append(
+                "Volume: Trading volume meets the "
+                "1.4x average threshold."
+            )
+        else:
+            summary.append(
+                "Volume: Trading volume is below "
+                "the breakout confirmation threshold."
+            )
+
+        if market_ok:
+            summary.append(
+                "Market: The SPY moving-average proxy "
+                "indicates a favorable market trend."
+            )
+        else:
+            summary.append(
+                "Market: The SPY moving-average proxy "
+                "indicates defensive conditions."
+            )
+
+        if pattern.get("pivot") is not None:
+            summary.append(
+                "Chart pattern: A preliminary "
+                + pattern.get("pattern", "pattern")
+                + " was detected. Visual confirmation "
+                "is still required."
+            )
+        else:
+            summary.append(
+                "Chart pattern: No qualifying base "
+                "was detected by the current algorithm."
+            )
+
+        if price < pivot:
+            summary.append(
+                "Price: The stock is below its "
+                "calculated breakout pivot of "
+                "${:.2f}.".format(pivot)
+            )
+        elif in_zone:
+            summary.append(
+                "Price: The stock is inside the "
+                "illustrative buy zone."
+            )
+        else:
+            summary.append(
+                "Price: The stock is above the "
+                "illustrative 5% buy zone."
+            )
+
+        for item in summary:
+            st.write("- " + item)
+
+        st.info(
+            "Overall screening signal: " + signal
+            + ". This is a research assessment, "
+            "not an investment recommendation."
+        )
+        st.subheader("Technical and Earnings Details")
         st.dataframe(
             pd.DataFrame(
                 list(details.items()),
