@@ -225,7 +225,6 @@ if data:
 
     if data.get("warning"):
         st.warning(data["warning"])
-
     st.subheader("Price and Moving Averages")
 
     st.line_chart(
@@ -241,7 +240,8 @@ if data:
         use_container_width=True,
         hide_index=True
     )
-       st.subheader("Automatic Chart Pattern Detection")
+
+    st.subheader("Automatic Chart Pattern Detection")
 
     pattern = data.get("pattern_result", {})
 
