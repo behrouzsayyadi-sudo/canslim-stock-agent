@@ -210,7 +210,7 @@ if data:
 
     c1, c2, c3, c4 = st.columns(4)
 
-    c1.metric("Last daily close", f"${r['close'\]:.2f}")
+    c1.metric("Last daily close", "${:.2f}".format(r["close"]))
     c2.metric("Proxy score", f"{r['score']}/100")
     c3.metric("52-week high", f"${data['high52'\]:.2f}")
     c4.metric("52-week low", f"${data['low52'\]:.2f}")
