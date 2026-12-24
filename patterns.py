@@ -166,7 +166,7 @@ def detect_patterns(df):
             best = candidate
 
     if best is not None:
-        for name, passed, observed in best["tests"\]:
+        for name, passed, observed in best.get("tests", []):
             checks.append({
                 "Pattern": "Cup with handle",
                 "Check": name,
