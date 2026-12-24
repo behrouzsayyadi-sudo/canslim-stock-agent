@@ -162,7 +162,7 @@ def detect_patterns(df):
             "handle_depth": handle_depth
         }
 
-        if best is None or passed > best["passed"\]:
+        if best is None or passed > best.get("passed", 0):
             best = candidate
 
     if best is not None:
