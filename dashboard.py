@@ -241,6 +241,29 @@ if data:
         use_container_width=True,
         hide_index=True
     )
+        st.subheader("Automatic Chart Pattern Detection")
+
+    pattern = data.get("pattern_result", {})
+
+    st.write(
+        "**Detected pattern:**",
+        pattern.get("pattern", "Unavailable")
+    )
+
+    if pattern.get("pivot") is not None:
+        st.metric(
+            "Preliminary pattern pivot",
+            "${:.2f}".format(pattern["pivot"])
+        )
+
+    st.write(
+        "**Assessment:**",
+        pattern.get("confidence", "Unverified")
+    )
+
+    st.caption(
+        pattern.get("details", "No pattern information.")
+    )
     st.subheader("CAN SLIM Buy Zone Indicator")
 
     pivot = float(r["pivot"])
