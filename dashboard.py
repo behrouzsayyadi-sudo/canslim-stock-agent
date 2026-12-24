@@ -223,7 +223,7 @@ if data:
         "Daily bars, not live quotes."
     )
 
-    if data["warning"\]:
+    if data.get("warning"):
         st.warning(data["warning"])
 
     st.subheader("Price and Moving Averages")
