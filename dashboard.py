@@ -241,7 +241,7 @@ if data:
         use_container_width=True,
         hide_index=True
     )
-    st.subheader("Automatic Chart Pattern Detection")
+        st.subheader("Automatic Chart Pattern Detection")
 
     pattern = data.get("pattern_result", {})
 
