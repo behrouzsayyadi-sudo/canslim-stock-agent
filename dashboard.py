@@ -318,6 +318,28 @@ elif mode == "Analyze an individual stock":
         )
 
         # Buy zone indicator.
+        st.subheader("Pattern Detection Details")
+
+        metrics = pattern.get("metrics", {})
+
+        if metrics:
+            st.dataframe(
+                pd.DataFrame(
+                    list(metrics.items()),
+                    columns=["Metric", "Observed"]
+                ),
+                use_container_width=True,
+                hide_index=True
+            )
+
+        checks = pattern.get("checks", [])
+
+        if checks:
+            st.dataframe(
+                pd.DataFrame(checks),
+                use_container_width=True,
+                hide_index=True
+            )
         st.subheader("CAN SLIM Buy Zone Indicator")
 
         pivot = float(r["pivot"])
