@@ -12,7 +12,7 @@ try:
         "ALPACA_API_KEY",
         "ALPACA_SECRET_KEY",
         "SEC_USER_AGENT",
-        "ALPACA_FEED",
+        "ALPACA_FEED","FMP_API_KEY",
         "MAX_FMP_SYMBOLS",
         "MAX_SCAN_SYMBOLS"
     ):
