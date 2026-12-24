@@ -241,7 +241,84 @@ if data:
         use_container_width=True,
         hide_index=True
     )
+    st.subheader("CAN SLIM Buy Zone Indicator")
 
+    pivot = float(r["pivot"])
+    price = float(r["close"])
+    upper = pivot * 1.05
+    volume_ratio = float(r["volume_vs_50d"])
+
+    ma50 = float(r["ma50"])
+    ma200 = float(r["ma200"])
+
+    market_ok = r["market_gate"] == "UPTREND"
+    trend_ok = price > ma50 > ma200
+    volume_ok = volume_ratio >= 1.4
+    in_zone = pivot < price <= upper
+
+    earnings_ok = (
+        r["eps_q_yoy_pct"] is not None
+        and r["eps_q_yoy_pct"] >= 25
+        and r["eps_a_yoy_pct"] is not None
+        and r["eps_a_yoy_pct"] >= 25
+        and r["earnings_freshness"] == "CURRENT"
+    )
+
+    fresh = r["bar_age_hours"] <= 96
+
+    if (
+        in_zone and volume_ok and trend_ok
+        and earnings_ok and market_ok and fresh
+    ):
+        signal = "POTENTIAL BUY"
+        explanation = (
+            "The preliminary technical and earnings "
+            "conditions are satisfied. Confirm the chart "
+            "base and institutional sponsorship first."
+        )
+    elif price < pivot:
+        signal = "WATCH"
+        explanation = (
+            "Price remains below the calculated breakout "
+            "level. Monitor for a breakout with volume."
+        )
+    else:
+        signal = "WAIT"
+        explanation = (
+            "One or more breakout conditions are missing, "
+            "or price is beyond the illustrative buy zone."
+        )
+
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric("Breakout pivot", "${:.2f}".format(pivot))
+    c2.metric("Buy zone ceiling", "${:.2f}".format(upper))
+    c3.metric("Volume vs average", "{:.2f}x".format(volume_ratio))
+
+    if signal == "POTENTIAL BUY":
+        st.success("Signal: " + signal)
+    elif signal == "WATCH":
+        st.info("Signal: " + signal)
+    else:
+        st.warning("Signal: " + signal)
+
+    st.write(explanation)
+
+    st.write("**Conditions:**")
+    st.write("Price in zone:", in_zone)
+    st.write("Volume at least 1.4x average:", volume_ok)
+    st.write("Trend favorable:", trend_ok)
+    st.write("Earnings favorable:", earnings_ok)
+    st.write("Market favorable:", market_ok)
+    st.write("Daily bar recent:", fresh)
+
+    st.caption(
+        "The pivot is the prior 50-session high, "
+        "not a verified CAN SLIM base pivot. "
+        "The buy zone is illustrative only. "
+        "Daily bars are not real-time quotes. "
+        "No automated trading."
+    )
     st.subheader("Technical and Earnings Details")
 
     details = {
