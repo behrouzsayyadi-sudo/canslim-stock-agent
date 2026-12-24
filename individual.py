@@ -2,7 +2,7 @@ import re
 import pandas as pd
 
 from agent import market_data, fundamentals, evaluate
-
+from patterns import detect_patterns
 
 def analyze_stock(symbol):
     symbol = symbol.strip().upper().replace(".", "-")
@@ -44,6 +44,8 @@ def analyze_stock(symbol):
 
     if result is None:
         raise RuntimeError("Could not evaluate this stock.")
+
+    pattern_result = detect_patterns(df)
 
     close = df["close"].astype(float)
     volume = df["volume"].astype(float)
@@ -151,6 +153,7 @@ def analyze_stock(symbol):
     return {
         "symbol": symbol,
         "result": result,
+        "pattern_result": pattern_result,
         "chart": chart,
         "factors": pd.DataFrame(factors),
         "high52": high52,
