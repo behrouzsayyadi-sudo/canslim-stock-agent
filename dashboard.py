@@ -22,7 +22,7 @@ except FileNotFoundError:
     pass
 
 from agent import scan
-
+from individual import analyze_stock
 st.title("CAN SLIM | Stock Discovery")
 
 st.caption(
@@ -175,3 +175,104 @@ def live_panel(selection):
     )
 
 live_panel(selection)
+st.divider()
+st.header("Individual Stock Analyzer")
+
+st.caption(
+    "Look up any supported US stock and evaluate "
+    "its preliminary CAN SLIM characteristics."
+)
+
+ticker = st.text_input(
+    "Enter stock ticker",
+    value="NVDA",
+    max_chars=10
+).strip().upper()
+
+if st.button("Analyze Stock", type="primary"):
+    try:
+        with st.spinner(f"Analyzing {ticker}..."):
+            st.session_state["individual_result"] = (
+                analyze_stock(ticker)
+            )
+    except Exception as exc:
+        st.session_state.pop("individual_result", None)
+        st.error(
+            f"Analysis failed: {type(exc).__name__}: {exc}"
+        )
+
+data = st.session_state.get("individual_result")
+
+if data:
+    r = data["result"]
+
+    st.subheader(f"Stock Analysis: {data['symbol']}")
+
+    c1, c2, c3, c4 = st.columns(4)
+
+    c1.metric("Last daily close", f"${r['close'\]:.2f}")
+    c2.metric("Proxy score", f"{r['score']}/100")
+    c3.metric("52-week high", f"${data['high52'\]:.2f}")
+    c4.metric("52-week low", f"${data['low52'\]:.2f}")
+
+    st.info(f"Screening status: {r['status']}")
+
+    st.caption(
+        f"Latest bar: {r['bar_time_utc']} | "
+        f"Market: {r['market_gate']} | "
+        "Daily bars, not live quotes."
+    )
+
+    if data["warning"\]:
+        st.warning(data["warning"])
+
+    st.subheader("Price and Moving Averages")
+
+    st.line_chart(
+        data["chart"][["Close", "MA50", "MA200"]]
+    )
+
+    st.subheader("Trading Volume")
+    st.bar_chart(data["chart"][["Volume"]])
+
+    st.subheader("CAN SLIM Factor Assessment")
+    st.dataframe(
+        data["factors"],
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.subheader("Technical and Earnings Details")
+
+    details = {
+        "50-day moving average": r["ma50"],
+        "200-day moving average": r["ma200"],
+        "Breakout pivot": r["pivot"],
+        "Volume / 50-day average": r["volume_vs_50d"],
+        "6-month performance vs SPY (pp)":
+            r["relative_strength_vs_spy_6m_pctpt"],
+        "Quarterly EPS growth (%)": r["eps_q_yoy_pct"],
+        "Annual EPS growth (%)": r["eps_a_yoy_pct"],
+        "Earnings filing date": r["filing_date"],
+        "Earnings freshness": r["earnings_freshness"],
+        "Illustrative 7.5% risk level":
+            r["stop_7_5pct"]
+    }
+
+    st.dataframe(
+        pd.DataFrame(
+            list(details.items()),
+            columns=["Metric", "Value"]
+        ),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.warning(
+        "This is a preliminary technical and earnings "
+        "proxy score, not a verified seven-factor CAN SLIM "
+        "rating. New catalysts and institutional sponsorship "
+        "remain unverified. Relative strength is measured "
+        "against SPY, not an IBD RS Rating. "
+        "No automated trading or investment recommendation."
+    )
