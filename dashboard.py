@@ -561,3 +561,108 @@ elif mode == "Analyze an individual stock":
             "not an IBD RS Rating. "
             "No automated trading or investment recommendation."
         )
+
+# ==========================================
+# MODE 3: ETF ANALYZER
+# ==========================================
+
+elif mode == "Analyze an ETF":
+
+    st.header("ETF Analyzer")
+
+    ticker = st.text_input(
+        "Enter ETF ticker",
+        value="QQQ",
+        max_chars=10,
+        key="etf_ticker"
+    ).strip().upper()
+
+    if st.button("Analyze ETF", type="primary"):
+
+        st.session_state.pop("etf_result", None)
+
+        try:
+            with st.spinner("Analyzing ETF " + ticker + "..."):
+                st.session_state["etf_result"] = (
+                    analyze_etf(ticker)
+                )
+
+        except Exception as exc:
+            st.error(
+                "ETF analysis failed: "
+                + type(exc).__name__
+                + ": " + str(exc)
+            )
+
+    data = st.session_state.get("etf_result")
+
+    if data:
+
+        r = data["result"]
+
+        st.subheader(
+            r["symbol"] + " | " + r["status"]
+        )
+
+        c1, c2, c3 = st.columns(3)
+
+        c1.metric(
+            "Last Daily Close",
+            f"${r['close'\]:.2f}"
+        )
+
+        c2.metric(
+            "ETF Research Score",
+            f"{r['score']}/100"
+        )
+
+        c3.metric(
+            "6-Month Relative Strength vs SPY",
+            f"{r['relative_strength_vs_spy_6m_pctpt'\]:.2f} pp"
+        )
+
+        st.subheader("ETF Price Trend")
+
+        chart = data["chart"]
+
+        st.line_chart(
+            chart[["Close", "MA50", "MA200"]]
+        )
+
+        st.subheader("ETF Trading Volume")
+
+        st.bar_chart(chart["Volume"])
+
+        st.subheader("ETF Analysis Details")
+
+        details = {
+            "50-Day Moving Average": r["ma50"],
+            "200-Day Moving Average": r["ma200"],
+            "52-Week High": r["high52"],
+            "52-Week Low": r["low52"],
+            "ETF 6-Month Return (%)": r["return_6m_pct"],
+            "SPY 6-Month Return (%)": r["spy_return_6m_pct"],
+            "Relative Strength vs SPY (pp)":
+                r["relative_strength_vs_spy_6m_pctpt"],
+            "Volume Ratio": r["volume_ratio"],
+            "Research Score": r["score"],
+            "Status": r["status"]
+        }
+
+        st.dataframe(
+            pd.DataFrame(
+                list(details.items()),
+                columns=["Metric", "Value"]
+            ),
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.warning(
+            "ETF scores measure technical momentum, "
+            "relative strength, trend, and volume. "
+            "They are not traditional CAN SLIM ratings "
+            "or investment recommendations. "
+            "Expense ratios, holdings, and fund risks "
+            "are not yet included."
+        )
