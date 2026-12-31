@@ -743,15 +743,20 @@ elif mode == "Analyze an ETF":
                 r["distance_from_high_pct"]
         }
 
+        interpretation_rows = [
+            {
+                "Metric": metric,
+                "Value": value,
+                "Interpretation": explain_etf(metric, value)
+            }
+            for metric, value in details.items()
+        ]
+
         st.dataframe(
-            pd.DataFrame(
-                list(details.items()),
-                columns=["Metric", "Value"]
-            ),
+            pd.DataFrame(interpretation_rows),
             use_container_width=True,
             hide_index=True
         )
-
         st.warning(
             "ETF scores measure technical momentum, "
             "relative strength, trend, and volume. "
@@ -760,3 +765,4 @@ elif mode == "Analyze an ETF":
             "Expense ratios, holdings, and fund risks "
             "are not yet included."
         )
+
