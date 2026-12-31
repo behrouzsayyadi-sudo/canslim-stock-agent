@@ -649,6 +649,9 @@ elif mode == "Analyze an ETF":
             "Status": r["status"],
             "Trend Classification": r["trend"],
             "ETF Watch Level ($)": r["watch_level"],
+            "Distance to Watch Level (%)": r["distance_to_watch_pct"],
+            "Breakout Signal": r["breakout_signal"],
+            "Breakout Confirmed": r["breakout_confirmed"],
             "Price vs 50-Day MA (%)": r["price_vs_ma50_pct"],
             "Price vs 200-Day MA (%)": r["price_vs_ma200_pct"],
             "Distance from 52-Week High (%)":
