@@ -29,13 +29,13 @@ from individual import analyze_stock
 from etf import analyze_etf
 
 
-        def explain_etf(metric, value):
-            if metric == "Research Score":
-                return (
-                    "Strong technical rating" if value >= 80
-                    else "Watch-level technical rating" if value >= 60
-                    else "Below the ETF watch threshold"
-                )
+def explain_etf(metric, value):
+    if metric == "Research Score":
+        return (
+            "Strong technical rating" if value >= 80
+            else "Watch-level technical rating" if value >= 60
+            else "Below the ETF watch threshold"
+        )
 
             if metric == "Status":
                 return "Overall classification from the ETF scoring model."
