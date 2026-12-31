@@ -138,7 +138,14 @@ def analyze_etf(symbol):
             ),
             "volume_ratio": round(volume_ratio, 2),
             "score": score,
-            "status": status
+            "status": status,
+            "trend": trend,
+            "watch_level": round(watch_level, 2),
+            "price_vs_ma50_pct": round(price_vs_ma50, 2),
+            "price_vs_ma200_pct": round(price_vs_ma200, 2),
+            "distance_from_high_pct": round(
+                distance_from_high, 2
+            )
         },
         "chart": chart,
         "errors": errors
