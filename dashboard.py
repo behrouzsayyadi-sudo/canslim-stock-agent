@@ -608,7 +608,7 @@ elif mode == "Analyze an ETF":
 
         c1.metric(
             "Last Daily Close",
-            f"${r['close'\]:.2f}"
+            "${:.2f}".format(r.get("close", 0))
         )
 
         c2.metric(
