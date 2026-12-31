@@ -646,7 +646,13 @@ elif mode == "Analyze an ETF":
                 r["relative_strength_vs_spy_6m_pctpt"],
             "Volume Ratio": r["volume_ratio"],
             "Research Score": r["score"],
-            "Status": r["status"]
+            "Status": r["status"],
+            "Trend Classification": r["trend"],
+            "ETF Watch Level ($)": r["watch_level"],
+            "Price vs 50-Day MA (%)": r["price_vs_ma50_pct"],
+            "Price vs 200-Day MA (%)": r["price_vs_ma200_pct"],
+            "Distance from 52-Week High (%)":
+                r["distance_from_high_pct"]
         }
 
         st.dataframe(
