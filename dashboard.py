@@ -544,11 +544,96 @@ elif mode == "Analyze an individual stock":
             "not an investment recommendation."
         )
         st.subheader("Technical and Earnings Details")
+        def explain_etf(metric, value):
+            if metric == "Research Score":
+                return (
+                    "Strong technical rating" if value >= 80
+                    else "Watch-level technical rating" if value >= 60
+                    else "Below the ETF watch threshold"
+                )
+
+            if metric == "Status":
+                return "Overall classification from the ETF scoring model."
+
+            if metric == "Trend Classification":
+                return {
+                    "BULLISH": "Price and moving averages support an uptrend.",
+                    "IMPROVING": "Price has recovered above its 50-day average.",
+                    "WEAKENING": "Price is below its 50-day average.",
+                    "BEARISH": "Trend conditions are unfavorable."
+                }.get(value, "Trend classification.")
+
+            if metric == "ETF Watch Level ($)":
+                return "Highest price reached in the previous 20 trading sessions."
+
+            if metric == "Distance to Watch Level (%)":
+                return (
+                    "Price is below the watch level" if value > 0
+                    else "Price is at or above the watch level"
+                )
+
+            if metric == "Breakout Signal":
+                return {
+                    "WAIT": "No qualifying breakout setup detected.",
+                    "NEAR WATCH LEVEL": "Price is within 3% below resistance.",
+                    "ABOVE WATCH LEVEL - UNCONFIRMED":
+                        "Price crossed resistance without full confirmation.",
+                    "CONFIRMED TECHNICAL BREAKOUT":
+                        "Price, volume, and trend conditions are satisfied."
+                }.get(value, "Breakout assessment.")
+
+            if metric == "Breakout Confirmed":
+                return (
+                    "Price and volume conditions met."
+                    if value else "Breakout conditions not met."
+                )
+
+            if metric == "Volume Ratio":
+                return (
+                    "Above-average trading volume" if value >= 1.2
+                    else "Below the model's volume threshold"
+                )
+
+            if metric == "Relative Strength vs SPY (pp)":
+                return (
+                    "Outperforming SPY over six months" if value > 0
+                    else "Underperforming or matching SPY"
+                )
+
+            if metric.startswith("Price vs"):
+                return (
+                    "Price is above this moving average" if value > 0
+                    else "Price is below or at this moving average"
+                )
+
+            if metric == "Distance from 52-Week High (%)":
+                return "Percentage difference from the 52-week high."
+
+            if metric in ("50-Day Moving Average", "200-Day Moving Average"):
+                return "Average closing price over the stated period."
+
+            if metric == "52-Week High":
+                return "Highest price during the available 52-week window."
+
+            if metric == "52-Week Low":
+                return "Lowest price during the available 52-week window."
+
+            if metric in ("ETF 6-Month Return (%)", "SPY 6-Month Return (%)"):
+                return "Price return over approximately six months."
+
+            return "Technical research indicator."
+
+        interpretation_rows = [
+            {
+                "Metric": metric,
+                "Value": value,
+                "Interpretation": explain_etf(metric, value)
+            }
+            for metric, value in details.items()
+        ]
+
         st.dataframe(
-            pd.DataFrame(
-                list(details.items()),
-                columns=["Metric", "Value"]
-            ),
+            pd.DataFrame(interpretation_rows),
             use_container_width=True,
             hide_index=True
         )
