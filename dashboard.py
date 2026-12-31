@@ -618,7 +618,7 @@ elif mode == "Analyze an ETF":
 
         c3.metric(
             "6-Month Relative Strength vs SPY",
-            f"{r['relative_strength_vs_spy_6m_pctpt'\]:.2f} pp"
+            "{:.2f} pp".format(r["relative_strength_vs_spy_6m_pctpt"]) 
         )
 
         st.subheader("ETF Price Trend")
