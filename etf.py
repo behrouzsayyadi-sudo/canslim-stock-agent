@@ -70,17 +70,43 @@ def analyze_etf(symbol):
         if avg_volume50 > 0 else 0.0
     )
 
-    # An ETF-specific research score, not a CAN SLIM stock score.
+    # ETF technical research score (0-100).
+    # Partial credit makes the rating more informative.
+
+    def scaled_score(value, low, high, points):
+        if high <= low:
+            return 0
+        fraction = (value - low) / (high - low)
+        fraction = max(0.0, min(1.0, fraction))
+        return round(points * fraction)
+
+    price_vs_ma50 = (latest / ma50 - 1) * 100
+    price_vs_ma200 = (latest / ma200 - 1) * 100
+    ma50_vs_ma200 = (ma50 / ma200 - 1) * 100
+    distance_from_high = (latest / high52 - 1) * 100
+
     score = (
-        20 * int(latest > ma50)
-        + 20 * int(ma50 > ma200)
-        + 20 * int(latest > ma200)
-        + 20 * int(relative_strength > 0)
-        + 10 * int(latest >= high52 * 0.95)
-        + 10 * int(volume_ratio >= 1.2)
+        scaled_score(price_vs_ma50, -10, 5, 20)
+        + scaled_score(ma50_vs_ma200, -10, 5, 20)
+        + scaled_score(price_vs_ma200, -15, 5, 20)
+        + scaled_score(relative_strength, -10, 5, 20)
+        + scaled_score(distance_from_high, -20, 0, 10)
+        + scaled_score(volume_ratio, 0.5, 1.5, 10)
     )
 
-    if score >= 80:
+    if latest > ma50 > ma200:
+        trend = "BULLISH"
+    elif latest > ma50 and ma50 <= ma200:
+        trend = "IMPROVING"
+    elif latest < ma50 and ma50 > ma200:
+        trend = "WEAKENING"
+    else:
+        trend = "BEARISH"
+
+    # Approximate watch level, not a verified chart pivot.
+    watch_level = high52
+
+    if score >= 80 and trend == "BULLISH":
         status = "STRONG ETF WATCH"
     elif score >= 60:
         status = "ETF WATCH"
