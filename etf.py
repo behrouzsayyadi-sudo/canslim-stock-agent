@@ -163,6 +163,11 @@ def analyze_etf(symbol):
             "status": status,
             "trend": trend,
             "watch_level": round(watch_level, 2),
+            "distance_to_watch_pct": round(
+                distance_to_watch_pct, 2
+            ),
+            "breakout_signal": breakout_signal,
+            "breakout_confirmed": breakout_confirmed,
             "price_vs_ma50_pct": round(price_vs_ma50, 2),
             "price_vs_ma200_pct": round(price_vs_ma200, 2),
             "distance_from_high_pct": round(
