@@ -46,7 +46,8 @@ mode = st.radio(
     "What would you like to do?",
     [
         "Find top CAN SLIM stocks",
-        "Analyze an individual stock"
+        "Analyze an individual stock",
+        "Analyze an ETF"
     ],
     index=1,
     horizontal=True
