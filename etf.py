@@ -103,8 +103,30 @@ def analyze_etf(symbol):
     else:
         trend = "BEARISH"
 
-    # Approximate watch level, not a verified chart pivot.
-    watch_level = high52
+    # Recent resistance using the previous 20 trading sessions.
+    # Exclude the latest session to avoid look-ahead bias.
+    recent_high20 = float(df["high"].iloc[-21:-1].max())
+
+    # Preliminary breakout watch level, not a verified pivot.
+    watch_level = recent_high20
+
+    distance_to_watch_pct = (
+        (watch_level / latest) - 1
+    ) * 100
+
+    breakout_confirmed = (
+        latest > watch_level
+        and volume_ratio >= 1.4
+    )
+
+    if breakout_confirmed and trend == "BULLISH":
+        breakout_signal = "CONFIRMED TECHNICAL BREAKOUT"
+    elif 0 <= distance_to_watch_pct <= 3:
+        breakout_signal = "NEAR WATCH LEVEL"
+    elif latest > watch_level:
+        breakout_signal = "ABOVE WATCH LEVEL - UNCONFIRMED"
+    else:
+        breakout_signal = "WAIT"
 
     if score >= 80 and trend == "BULLISH":
         status = "STRONG ETF WATCH"
