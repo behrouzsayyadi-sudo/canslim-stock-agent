@@ -26,7 +26,7 @@ except FileNotFoundError:
 
 from agent import scan
 from individual import analyze_stock
-
+from etf import analyze_etf
 st.title("CAN SLIM | Stock Discovery")
 
 st.caption(
