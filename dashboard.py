@@ -105,7 +105,7 @@ def explain_etf(metric, value):
     if metric in ("ETF 6-Month Return (%)", "SPY 6-Month Return (%)"):
         return "Price return over approximately six months."
 
-        if metric == "20-Day Support ($)":
+    if metric == "20-Day Support ($)":
         return "Lowest price in the previous 20 trading sessions."
 
     if metric == "Support-Based Risk Level ($)":
