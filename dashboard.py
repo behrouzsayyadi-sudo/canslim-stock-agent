@@ -894,6 +894,17 @@ elif mode == "Analyze an ETF":
 
         st.dataframe(
             pd.DataFrame(interpretation_rows),
+            column_config={
+                "Metric": st.column_config.TextColumn(
+                    "Metric", width="medium"
+                ),
+                "Value": st.column_config.TextColumn(
+                    "Value", width="small"
+                ),
+                "Interpretation": st.column_config.TextColumn(
+                    "Interpretation", width="large"
+                ),
+            },
             use_container_width=True,
             hide_index=True
         )
