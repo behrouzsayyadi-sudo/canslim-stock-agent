@@ -106,6 +106,66 @@ def explain_etf(metric, value):
         return "Price return over approximately six months."
 
     return "Technical research indicator."
+def explain_stock(metric, value):
+    if metric == "50-day moving average":
+        return "Average closing price over the last 50 trading sessions."
+
+    if metric == "200-day moving average":
+        return "Long-term trend reference over 200 trading sessions."
+
+    if metric == "Breakout pivot":
+        return "Potential breakout price level to monitor."
+
+    if metric == "Volume / 50-day average":
+        if value is None:
+            return "Volume data unavailable."
+        return (
+            "Strong volume confirmation" if value >= 1.4
+            else "Volume below breakout confirmation threshold"
+        )
+
+    if metric == "6-month performance vs SPY (pp)":
+        if value is None:
+            return "Relative strength data unavailable."
+        return (
+            "Outperforming SPY over six months" if value > 0
+            else "Underperforming or matching SPY"
+        )
+
+    if metric == "Quarterly EPS growth (%)":
+        if value is None:
+            return "Quarterly earnings growth unavailable."
+        return (
+            "Meets the 25% growth screening threshold"
+            if value >= 25
+            else "Below the 25% growth screening threshold"
+        )
+
+    if metric == "Annual EPS growth (%)":
+        if value is None:
+            return "Annual earnings growth unavailable."
+        return (
+            "Meets the 25% annual growth screening threshold"
+            if value >= 25
+            else "Below the 25% annual growth screening threshold"
+        )
+
+    if metric == "Earnings filing date":
+        return "Date of the latest available earnings filing."
+
+    if metric == "Earnings freshness":
+        return (
+            "Recent earnings information" if value == "CURRENT"
+            else "Earnings data may be stale or unavailable"
+        )
+
+    if metric == "Illustrative 7.5% risk level":
+        return (
+            "Illustrative price level 7.5% below the model's "
+            "reference entry, not an automatic stop order."
+        )
+
+    return "Stock research indicator."    
 st.title("CAN SLIM | Stock Discovery")
 
 st.caption(
@@ -629,7 +689,7 @@ elif mode == "Analyze an individual stock":
             {
                 "Metric": metric,
                 "Value": value,
-                "Interpretation": explain_etf(metric, value)
+                "Interpretation": explain_stock(metric, value)
             }
             for metric, value in details.items()
         ]
