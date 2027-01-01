@@ -891,9 +891,10 @@ elif mode == "Analyze an ETF":
             }
             for metric, value in details.items()
         ]
-
+        display_df = pd.DataFrame(interpretation_rows)
+        display_df["Value"] = display_df["Value"].astype(str)
         st.dataframe(
-            pd.DataFrame(interpretation_rows),
+            display_df,
             column_config={
                 "Metric": st.column_config.TextColumn(
                     "Metric", width="medium"
