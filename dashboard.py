@@ -105,6 +105,35 @@ def explain_etf(metric, value):
     if metric in ("ETF 6-Month Return (%)", "SPY 6-Month Return (%)"):
         return "Price return over approximately six months."
 
+        if metric == "20-Day Support ($)":
+        return "Lowest price in the previous 20 trading sessions."
+
+    if metric == "Support-Based Risk Level ($)":
+        return "Reference level 1% below recent support, not an automatic stop."
+
+    if metric == "Downside to Risk Level (%)":
+        return (
+            "Potential percentage decline to the support-based reference."
+            if value is not None
+            else "Not applicable: risk level is at or above current price."
+        )
+
+    if metric == "Upside to 52-Week High (%)":
+        return (
+            "Potential percentage rise to the previous 52-week high."
+            if value is not None
+            else "No positive upside to the current 52-week high."
+        )
+
+    if metric == "Reward/Risk Ratio":
+        return (
+            "Illustrative upside divided by downside; higher is more favorable."
+            if value is not None
+            else "Not available because valid upside or downside is missing."
+        )
+
+    if metric == "Risk Warning":
+        return "Summary of current technical risk conditions."
     return "Technical research indicator."
 def explain_stock(metric, value):
     if metric == "50-day moving average":
@@ -842,6 +871,12 @@ elif mode == "Analyze an ETF":
             "Distance to Watch Level (%)": r["distance_to_watch_pct"],
             "Breakout Signal": r["breakout_signal"],
             "Breakout Confirmed": r["breakout_confirmed"],
+                        "20-Day Support ($)": r["support20"],
+            "Support-Based Risk Level ($)": r["risk_level"],
+            "Downside to Risk Level (%)": r["downside_pct"],
+            "Upside to 52-Week High (%)": r["upside_pct"],
+            "Reward/Risk Ratio": r["reward_risk_ratio"],
+            "Risk Warning": r["risk_warning"],
             "Price vs 50-Day MA (%)": r["price_vs_ma50_pct"],
             "Price vs 200-Day MA (%)": r["price_vs_ma200_pct"],
             "Distance from 52-Week High (%)":
