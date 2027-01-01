@@ -299,7 +299,50 @@ if mode == "Find top CAN SLIM stocks":
             )
 
         df = pd.DataFrame(data["rows"])
+        def explain_ranked_stock(row):
+                status = str(row.get("status", ""))
+                score = row.get("score", 0)
+                close = row.get("close")
+                pivot = row.get("pivot")
+                volume = row.get("volume_vs_50d", 0)
 
+                reasons = []
+
+                if status == "BREAKOUT CANDIDATE":
+                    reasons.append("Potential breakout candidate")
+                elif status == "WATCH":
+                    reasons.append("Watchlist candidate")
+                elif status == "WATCH (MARKET GATE)":
+                    reasons.append("Market conditions are defensive")
+                else:
+                    reasons.append("Does not meet full screening criteria")
+
+                if score >= 80:
+                    reasons.append("High technical/fundamental score")
+                elif score >= 60:
+                    reasons.append("Moderate screening score")
+                else:
+                    reasons.append("Low screening score")
+
+                if close is not None and pivot is not None:
+                    if close > pivot:
+                        reasons.append("Price above breakout pivot")
+                    else:
+                        reasons.append("Price below breakout pivot")
+
+                if volume is not None:
+                    if volume >= 1.4:
+                        reasons.append("Volume confirmation present")
+                    else:
+                        reasons.append("Volume below confirmation threshold")
+
+                return "; ".join(reasons)
+
+        if not df.empty:
+                df["Interpretation"] = df.apply(
+                    explain_ranked_stock,
+                    axis=1
+                )
         if df.empty:
             st.info(
                 "No qualifying candidates were returned "
